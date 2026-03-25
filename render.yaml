@@ -1,0 +1,51 @@
+services:
+  - type: web
+    name: resume-analyzer-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    autoDeployTrigger: commit
+    buildCommand: pip install .
+    startCommand: alembic upgrade head && uvicorn ai_powered_resume_analyzer.app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    buildFilter:
+      paths:
+        - backend/**
+        - render.yaml
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: resume-analyzer-db
+          property: connectionString
+      - key: UPLOAD_DIR
+        value: uploads
+      - key: FRONTEND_ORIGINS
+        value: https://resume-analyzer-frontend.onrender.com
+
+  - type: web
+    name: resume-analyzer-frontend
+    runtime: static
+    rootDir: frontend
+    autoDeployTrigger: commit
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    buildFilter:
+      paths:
+        - frontend/**
+        - render.yaml
+    envVars:
+      - key: NODE_VERSION
+        value: 22.22.0
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://resume-analyzer-api.onrender.com/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
+
+databases:
+  - name: resume-analyzer-db
+    databaseName: resume_analyzer
+    user: resume_analyzer
+    plan: free
