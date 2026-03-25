@@ -1,0 +1,39 @@
+[project]
+name = "ai-powered-resume-analyzer"
+version = "0.1.0"
+description = "AI-powered resume analyzer bootstrapped with uv"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.18.4",
+    "fastapi>=0.135.2",
+    "psycopg[binary]>=3.3.3",
+    "pymupdf>=1.27.2.2",
+    "python-docx>=1.2.0",
+    "python-multipart>=0.0.22",
+    "scikit-learn>=1.8.0",
+    "spacy>=3.8.13",
+    "sqlalchemy>=2.0.48",
+]
+
+[project.scripts]
+ai-powered-resume-analyzer = "ai_powered_resume_analyzer:main"
+
+[build-system]
+requires = ["uv_build>=0.10.6,<0.11.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "pytest>=9.0.2",
+    "ruff>=0.15.7",
+    "uvicorn>=0.42.0",
+]
+
+[tool.pytest.ini_options]
+addopts = "-p no:cacheprovider"
+testpaths = ["tests"]
+markers = [
+    "integration: end-to-end tests that require a PostgreSQL test database",
+]
